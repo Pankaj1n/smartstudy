@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuestGen PDF Practice</title>
+    <link rel="stylesheet" href="./styles.css?v=equation-pad-1" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <i data-lucide="sparkles"></i>
+          </span>
+          <div>
+            <h1>QUESTGEN</h1>
+            <p>PDF to practice app</p>
+          </div>
+        </div>
+
+        <nav class="nav-pills" aria-label="Product sections">
+          <span>Upload</span>
+          <span>Search</span>
+          <span>Mock</span>
+          <span>Notes</span>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="icon-button" id="exportBtn" type="button" disabled title="Export questions">
+            <i data-lucide="download"></i>
+          </button>
+          <button class="icon-button" id="resetBtn" type="button" title="Reset workspace">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="hero-kicker">Developed by Jaiyash</span>
+            <h2>Your PDF becomes a private study app</h2>
+            <p class="hero-subtitle">Upload notes, search one topic, then get chapter jumps, visual questions, video thumbnails, mock tests, and smart notes.</p>
+
+            <section class="upload-panel">
+              <label class="dropzone" id="dropzone" for="pdfInput">
+                <input id="pdfInput" type="file" accept="application/pdf" />
+                <span class="drop-icon" aria-hidden="true">
+                  <i data-lucide="upload-cloud"></i>
+                </span>
+                <span class="drop-copy">
+                  <strong>Upload PDF</strong>
+                  <small id="fileMeta">Book or notes</small>
+                </span>
+              </label>
+
+              <div class="progress-wrap" aria-live="polite">
+                <div class="progress-label">
+                  <span id="statusText">Ready</span>
+                  <span id="progressText">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-bar" id="progressBar"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="mockup-stage" aria-hidden="true">
+            <div class="phone phone-left">
+              <div class="phone-status">
+                <span>9:41</span>
+                <span></span>
+              </div>
+              <div class="bot-orbit">
+                <div class="bot-head">
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="bot-body"></div>
+              </div>
+              <h3>Today’s Study</h3>
+              <p>Search first · Suggestions after</p>
+              <button type="button">Start Test</button>
+            </div>
+
+            <div class="dashboard-card">
+              <div class="profile-row">
+                <div class="avatar">Q</div>
+                <div>
+                  <span>Let's study,</span>
+                  <strong>Anjali</strong>
+                </div>
+                <i data-lucide="bell"></i>
+              </div>
+              <div class="search-shell">
+                <i data-lucide="search"></i>
+                <span>Search by chapter</span>
+                <i data-lucide="sliders-horizontal"></i>
+              </div>
+              <div class="mini-section">
+                <strong>Smart actions</strong>
+                <div class="interview-card">
+                  <div class="circle-badge">AI</div>
+                  <div>
+                    <h4>Search a topic</h4>
+                    <p>Videos · questions · notes</p>
+                  </div>
+                  <span>After upload</span>
+                </div>
+              </div>
+              <div class="mini-grid">
+                <div>
+                  <i data-lucide="circle-help"></i>
+                  <strong>MCQs</strong>
+                  <span>120 generated</span>
+                </div>
+                <div>
+                  <i data-lucide="map"></i>
+                  <strong>Maps</strong>
+                  <span>Image based</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="command-center hidden" id="smartCommand">
+          <div class="command-header">
+            <div>
+              <span class="section-kicker">Unlocked after upload</span>
+              <h2>Search one topic to reveal suggestions</h2>
+            </div>
+            <button class="ghost-button" id="mockUnlockBtn" type="button">
+              <i data-lucide="shield-check"></i>
+              Mock test unlocked
+            </button>
+          </div>
+
+          <div class="command-search">
+            <i data-lucide="search"></i>
+            <input id="smartSearch" type="search" placeholder="Search: photosynthesis, Chapter 3, map of India, algebra..." />
+            <button id="jumpSearchBtn" type="button">Search</button>
+          </div>
+
+          <div class="search-waiting" id="searchWaiting">
+            <i data-lucide="scan-search"></i>
+            <div>
+              <strong>No suggestions yet</strong>
+              <span>Type a topic above to show chapter matches, map/image question ideas, and YouTube-style video recommendations.</span>
+            </div>
+          </div>
+
+          <div class="topic-chips hidden" id="topicChips">
+            <button type="button" data-topic="chapter 1">Chapter 1</button>
+            <button type="button" data-topic="important terms">Important terms</button>
+            <button type="button" data-topic="map questions">Map questions</button>
+            <button type="button" data-topic="picture based mcq">Picture MCQ</button>
+          </div>
+
+          <div class="search-output hidden" id="searchOutput">
+            <div class="command-grid">
+              <article class="command-card" id="searchResults">
+                <span class="card-icon"><i data-lucide="corner-down-right"></i></span>
+                <h3>Direct chapter jump</h3>
+                <p>Matching chapters will appear here after search.</p>
+              </article>
+
+              <article class="command-card media-scan-card" id="mediaInsight">
+                <span class="card-icon"><i data-lucide="scan-eye"></i></span>
+                <h3>Visual question scanner</h3>
+                <div class="scan-strip">
+                  <span>Maps</span>
+                  <span>Diagrams</span>
+                  <span>Pictures</span>
+                </div>
+                <p>Map and picture question ideas appear after search.</p>
+              </article>
+            </div>
+
+            <section class="youtube-shelf" id="youtubeRecommendations">
+              <div class="shelf-heading">
+                <div>
+                  <span class="section-kicker">Recommended videos</span>
+                  <h3>Search a topic to load thumbnails</h3>
+                </div>
+                <span>QuestScore</span>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="studio">
+          <aside class="sidebar">
+            <section class="control-panel">
+              <div class="panel-heading">
+                <h2>Generator</h2>
+                <span id="chapterCount">0 chapters</span>
+              </div>
+
+              <label class="field">
+                <span>Questions per chapter</span>
+                <input id="questionCount" type="number" min="3" max="12" value="6" />
+              </label>
+
+              <div class="field">
+                <span>Types</span>
+                <div class="check-grid">
+                  <label><input type="checkbox" class="typeToggle" value="mcq" checked /> MCQs</label>
+                  <label><input type="checkbox" class="typeToggle" value="match" checked /> Match</label>
+                  <label><input type="checkbox" class="typeToggle" value="case" checked /> Case</label>
+                  <label><input type="checkbox" class="typeToggle" value="pyq" checked /> PYQ style</label>
+                  <label><input type="checkbox" class="typeToggle" value="map" checked /> Map based</label>
+                  <label><input type="checkbox" class="typeToggle" value="image" checked /> Picture MCQ</label>
+                </div>
+              </div>
+
+              <button class="primary-button" id="generateBtn" type="button" disabled>
+                <i data-lucide="wand-sparkles"></i>
+                Generate Questions
+              </button>
+            </section>
+
+            <section class="chapter-panel">
+              <div class="panel-heading">
+                <h2>Chapters</h2>
+                <span id="selectedChapterLabel">All</span>
+              </div>
+              <div class="chapter-list" id="chapterList"></div>
+            </section>
+          </aside>
+
+          <section class="content">
+            <nav class="tabs" aria-label="Views">
+              <button class="tab active" type="button" data-view="overview">
+                <i data-lucide="layout-dashboard"></i>
+                Overview
+              </button>
+              <button class="tab" type="button" data-view="questions">
+                <i data-lucide="list-checks"></i>
+                Questions
+              </button>
+              <button class="tab" type="button" data-view="practice">
+                <i data-lucide="target"></i>
+                Practice
+              </button>
+              <button class="tab" type="button" data-view="mock">
+                <i data-lucide="shield-alert"></i>
+                Mock Test
+              </button>
+              <button class="tab" type="button" data-view="notes">
+                <i data-lucide="notebook-tabs"></i>
+                Notes
+              </button>
+              <button class="tab" type="button" data-view="equation">
+                <i data-lucide="pen-line"></i>
+                Equation Pad
+              </button>
+            </nav>
+
+            <section class="view active" id="overviewView">
+              <div class="unlock-banner hidden" id="unlockBanner">
+                <div>
+                  <strong>Smart mode is unlocked</strong>
+                  <span>Search topics, open mock test, create map questions, and build tests from notes.</span>
+                </div>
+                <button type="button" id="openCommandBtn">Open search</button>
+              </div>
+
+              <div class="empty-state" id="emptyState">
+                <div class="empty-visual">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <h2>Your PDF studio is waiting</h2>
+                <p>Upload a file above to build the chapter-wise question board.</p>
+              </div>
+
+              <div class="overview-grid hidden" id="overviewGrid">
+                <section class="metric-tile">
+                  <span class="metric-icon"><i data-lucide="book-marked"></i></span>
+                  <div>
+                    <p>Chapters</p>
+                    <strong id="metricChapters">0</strong>
+                  </div>
+                </section>
+                <section class="metric-tile">
+                  <span class="metric-icon"><i data-lucide="help-circle"></i></span>
+                  <div>
+                    <p>Questions</p>
+                    <strong id="metricQuestions">0</strong>
+                  </div>
+                </section>
+                <section class="metric-tile">
+                  <span class="metric-icon"><i data-lucide="calendar-days"></i></span>
+                  <div>
+                    <p>PYQ Style</p>
+                    <strong id="metricPyq">0</strong>
+                  </div>
+                </section>
+                <section class="metric-tile">
+                  <span class="metric-icon"><i data-lucide="timer"></i></span>
+                  <div>
+                    <p>Practice</p>
+                    <strong id="metricPractice">0%</strong>
+                  </div>
+                </section>
+              </div>
+
+              <div class="chapter-summary hidden" id="chapterSummary"></div>
+            </section>
+
+            <section class="view" id="questionsView">
+              <div class="toolbar">
+                <label class="select-field">
+                  <span>Chapter</span>
+                  <select id="questionChapterFilter"></select>
+                </label>
+                <label class="select-field">
+                  <span>Type</span>
+                  <select id="questionTypeFilter">
+                    <option value="all">All types</option>
+                    <option value="mcq">MCQs</option>
+                    <option value="match">Match the following</option>
+                  <option value="case">Case-based</option>
+                  <option value="pyq">PYQ style</option>
+                  <option value="map">Map based</option>
+                  <option value="image">Picture based</option>
+                </select>
+              </label>
+              </div>
+              <div class="question-feed" id="questionFeed"></div>
+            </section>
+
+            <section class="view" id="practiceView">
+              <div class="practice-layout">
+                <section class="practice-controls">
+                  <div class="field custom-picker-field">
+                    <span>Chapter</span>
+                    <div class="practice-chapter-picker" id="practiceChapterPicker" role="listbox" aria-label="Practice chapter"></div>
+                    <select id="practiceChapter" class="native-select-hidden" aria-hidden="true" tabindex="-1"></select>
+                  </div>
+                  <div class="field custom-picker-field">
+                    <span>Mode</span>
+                    <div class="practice-mode-picker" id="practiceModePicker" role="listbox" aria-label="Practice mode"></div>
+                    <select id="practiceMode" class="native-select-hidden" aria-hidden="true" tabindex="-1">
+                      <option value="mcq">MCQs</option>
+                      <option value="case">Case-based</option>
+                      <option value="pyq">PYQ style</option>
+                      <option value="map">Map based</option>
+                      <option value="image">Picture based</option>
+                    </select>
+                  </div>
+                  <button class="primary-button" id="startPracticeBtn" type="button" disabled>
+                    <i data-lucide="play"></i>
+                    Start Practice
+                  </button>
+                </section>
+
+                <section class="practice-card" id="practiceCard">
+                  <div class="practice-empty">
+                    <i data-lucide="circle-dot"></i>
+                    <p>Choose a chapter and start practice.</p>
+                  </div>
+                </section>
+              </div>
+            </section>
+
+            <section class="view" id="mockView">
+              <div class="mock-layout">
+                <section class="mock-rules">
+                  <span class="section-kicker">Secure exam mode</span>
+                  <h2>Mock test changes every entry</h2>
+                  <p>Questions are shuffled each time. If the student switches tabs, the mock closes and is marked failed.</p>
+                  <div class="rule-list">
+                    <span><i data-lucide="shuffle"></i> Fresh order every attempt</span>
+                    <span><i data-lucide="eye-off"></i> Anti-cheat focus lock</span>
+                    <span><i data-lucide="x-circle"></i> Auto fail on tab switch</span>
+                  </div>
+                  <button class="danger-button" id="startMockBtn" type="button" disabled>
+                    <i data-lucide="shield-alert"></i>
+                    Start Locked Mock
+                  </button>
+                </section>
+
+                <section class="mock-card" id="mockCard">
+                  <div class="practice-empty">
+                    <i data-lucide="lock-keyhole"></i>
+                    <p>Upload a PDF and generate questions to unlock mock mode.</p>
+                  </div>
+                </section>
+              </div>
+            </section>
+
+            <section class="view" id="notesView">
+              <div class="notes-layout">
+                <section class="notes-main">
+                  <div class="notes-toolbar">
+                    <div>
+                      <span class="section-kicker">Smart notepad</span>
+                      <h2>Write notes, then test yourself</h2>
+                    </div>
+                    <span id="notesStatus">Not saved yet</span>
+                  </div>
+                  <textarea id="notesPad" placeholder="Type your class notes here. Example: Newton's laws, formulas, map labels, definitions..."></textarea>
+                  <div class="notes-actions">
+                    <button class="secondary-button" id="saveNotesBtn" type="button">Save Notes</button>
+                    <button class="primary-button inline-primary" id="notesTestBtn" type="button">
+                      <i data-lucide="file-question"></i>
+                      Create Test From Notes
+                    </button>
+                    <button class="secondary-button" id="clearNotesBtn" type="button">Clear</button>
+                  </div>
+                </section>
+
+                <aside class="notes-side">
+                  <section class="handwriting-card">
+                    <span class="card-icon"><i data-lucide="pen-line"></i></span>
+                    <h3>Handwriting recognition</h3>
+                    <p>Upload or draw rough handwriting. The frontend shows how AI cleanup would convert it into typed notes.</p>
+                    <input id="handwritingInput" type="file" accept="image/*" />
+                    <canvas id="handwritingCanvas" width="420" height="180"></canvas>
+                    <button class="secondary-button" id="recognizeHandwritingBtn" type="button">Recognize handwriting</button>
+                  </section>
+
+                  <section class="math-card">
+                    <span class="card-icon"><i data-lucide="sigma"></i></span>
+                    <h3>Hard calculations</h3>
+                    <p>Solve formulas while writing notes.</p>
+                    <input id="mathInput" type="text" placeholder="sqrt(144) + sin(30) + 2^8" />
+                    <div class="math-actions">
+                      <button class="secondary-button" id="solveMathBtn" type="button">Calculate</button>
+                      <button class="secondary-button draw-equation-button" id="drawEquationBtn" type="button" aria-controls="equationView">
+                        <i data-lucide="pen-line"></i>
+                        Draw Equation
+                      </button>
+                    </div>
+                    <div id="mathResult">Result appears here</div>
+                  </section>
+                </aside>
+              </div>
+            </section>
+
+            <section class="view" id="equationView">
+              <div class="equation-pad-page">
+                <section class="equation-pad-main">
+                  <div class="equation-pad-toolbar">
+                    <div>
+                      <span class="section-kicker">Equation notepad</span>
+                      <h2>Draw equations</h2>
+                    </div>
+                    <div class="equation-toolbar-actions">
+                      <button class="secondary-button" id="equationBackBtn" type="button">
+                        <i data-lucide="arrow-left"></i>
+                        Notes
+                      </button>
+                      <button class="primary-button inline-primary" id="equationUseCalcBtn" type="button">
+                        <i data-lucide="calculator"></i>
+                        Use in Calculator
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="equation-tool-row" role="toolbar" aria-label="Equation drawing tools">
+                    <button class="tool-button active" type="button" data-equation-tool="pen" aria-pressed="true" title="Pen">
+                      <i data-lucide="pencil"></i>
+                    </button>
+                    <button class="tool-button" type="button" data-equation-tool="eraser" aria-pressed="false" title="Eraser">
+                      <i data-lucide="eraser"></i>
+                    </button>
+                    <button class="tool-button" id="equationUndoBtn" type="button" title="Undo">
+                      <i data-lucide="undo-2"></i>
+                    </button>
+                    <button class="tool-button" id="equationClearPageBtn" type="button" title="Clear page">
+                      <i data-lucide="trash-2"></i>
+                    </button>
+
+                    <label class="equation-size-control">
+                      <span>Size</span>
+                      <input id="equationBrushSize" type="range" min="2" max="18" value="5" />
+                    </label>
+
+                    <label class="equation-grid-toggle">
+                      <input id="equationGridToggle" type="checkbox" checked />
+                      Grid
+                    </label>
+
+                    <div class="equation-color-swatches" aria-label="Pen colors">
+                      <button class="color-swatch active" type="button" data-equation-color="#14132c" aria-label="Black"></button>
+                      <button class="color-swatch blue" type="button" data-equation-color="#007aff" aria-label="Blue"></button>
+                      <button class="color-swatch green" type="button" data-equation-color="#18833a" aria-label="Green"></button>
+                      <button class="color-swatch red" type="button" data-equation-color="#ff2d55" aria-label="Red"></button>
+                    </div>
+                  </div>
+
+                  <canvas id="equationPageCanvas" width="1100" height="680" aria-label="Equation notepad canvas"></canvas>
+                </section>
+
+                <aside class="equation-pad-side">
+                  <section class="equation-side-card">
+                    <span class="card-icon"><i data-lucide="calculator"></i></span>
+                    <h3>Calculator</h3>
+                    <input id="equationTextInput" type="text" placeholder="sqrt(144) + 2^4" />
+                    <button class="secondary-button" id="equationSolvePageBtn" type="button">Calculate</button>
+                    <div class="equation-page-result" id="equationPageResult">Result appears here</div>
+                  </section>
+                  <section class="equation-side-card">
+                    <span class="card-icon"><i data-lucide="notebook-pen"></i></span>
+                    <h3>Page tools</h3>
+                    <div class="equation-option-list">
+                      <span>Pen</span>
+                      <span>Eraser</span>
+                      <span>Undo</span>
+                      <span>Grid</span>
+                      <span>Colors</span>
+                    </div>
+                  </section>
+                </aside>
+              </div>
+            </section>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script async src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" onload="window.lucide?.createIcons()"></script>
+    <script src="./app.js?v=equation-pad-2"></script>
+  </body>
+</html>
